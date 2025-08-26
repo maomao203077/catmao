@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人经历 | 大王的个人主页</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        // 配置Tailwind自定义颜色和字体
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff2442', // 小红书标志性红色
+                        secondary: '#ff7979', // 浅红色
+                        neutral: '#f8f8f8', // 背景色
+                        text: '#333333', // 主要文字颜色
+                        textLight: '#666666', // 次要文字颜色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'hover': '0 10px 25px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-sm {
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/90 hover:shadow-md;
+            }
+            .btn-outline {
+                @apply border border-primary text-primary py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/5;
+            }
+        }
+    </style>
+    <style>
+        /* 全局样式 */
+        body {
+            scroll-behavior: smooth;
+        }
+        /* 小红书风格的加载动画 */
+        .xiaohongshu-loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff2442;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff2442;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff7979;
+        }
+        /* 个人经历页面样式 */
+        .timeline-container {
+            position: relative;
+            padding-left: 40px;
+        }
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e5e7eb;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 40px;
+        }
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -40px;
+            top: 3px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ff2442;
+            border: 4px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .skill-bar {
+            position: relative;
+            height: 8px;
+            background-color: #f1f1f1;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .skill-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: #ff2442;
+            border-radius: 4px;
+            transition: width 1s ease-in-out;
+        }
+        .hobby-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f8f8;
+            font-size: 32px;
+            color: #ff2442;
+            transition: all 0.3s ease;
+        }
+        .hobby-icon:hover {
+            transform: scale(1.1);
+            background-color: #ff2442;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-neutral text-text antialiased">
+    <!-- 顶部导航栏 -->
+    <header id="navbar" class="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-sm shadow-sm z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">大</div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="font-medium hover:text-primary transition-colors">首页</a>
+                    <a href="#" class="font-medium text-primary transition-colors">个人经历</a>
+                    <a href="xiaohongshu.html" class="font-medium hover:text-primary transition-colors">小红书</a>
+                    <a href="index.html#projects" class="font-medium hover:text-primary transition-colors">个人项目</a>
+                    <a href="index.html#contact" class="font-medium hover:text-primary transition-colors">联系方式</a>
+                </nav>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-text focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-md">
+            <div class="container mx-auto px-4 py-2 space-y-1">
+                <a href="index.html" class="block py-3 font-medium hover:text-primary transition-colors">首页</a>
+                <a href="#" class="block py-3 font-medium text-primary transition-colors">个人经历</a>
+                <a href="xiaohongshu.html" class="block py-3 font-medium hover:text-primary transition-colors">小红书</a>
+                <a href="index.html#projects" class="block py-3 font-medium hover:text-primary transition-colors">个人项目</a>
+                <a href="index.html#contact" class="block py-3 font-medium hover:text-primary transition-colors">联系方式</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="pt-16 sm:pt-20">
+        <!-- 个人简介头部 -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <div class="inline-block py-1 px-3 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">关于我</div>
+                        <h1 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold">个人经历</h1>
+                    </div>
+                    <a href="index.html#about" class="btn-outline">
+                        <i class="fa fa-arrow-left mr-2"></i>返回主页
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 个人信息卡片 -->
+        <section class="py-12 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-xl overflow-hidden shadow-soft">
+                    <div class="grid grid-cols-1 md:grid-cols-3">
+                        <!-- 个人照片 -->
+                        <div class="md:col-span-1 relative">
+                            <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/40 mix-blend-overlay"></div>
+                            <img src="https://picsum.photos/id/64/600/800" alt="大王的照片" class="w-full h-full object-cover" />
+                        </div>
+                        <!-- 个人信息 -->
+                        <div class="md:col-span-2 p-6 sm:p-8">
+                            <h2 class="text-2xl font-bold mb-6">大王</h2>
+                            <p class="text-textLight leading-relaxed mb-6">
+                                大家好，我是大王，一名26岁的时尚爱好者和内容创作者。我热爱分享生活中的美好瞬间，记录成长的点点滴滴。作为一名资深的小红书博主，我拥有超过20万的粉丝，专注于分享时尚穿搭、美妆技巧和生活方式。
+                            </p>
+                            <p class="text-textLight leading-relaxed mb-8">
+                                除了在小红书上分享内容，我还是一名UI设计师和市场推广专家，拥有丰富的项目经验和专业技能。我相信每个人都有自己独特的风格和魅力，希望通过我的分享，能够帮助更多人发现自己的美，提升生活品质。
+                            </p>
+                            
+                            <!-- 个人信息标签 -->
+                            <div class="grid grid-cols-2 gap-4 mb-8">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-birthday-cake"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-textLight">出生日期</div>
+                                        <div class="font-medium">1998年6月15日</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-map-marker"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-textLight">现居地</div>
+                                        <div class="font-medium">上海市</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-graduation-cap"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-textLight">学历</div>
+                                        <div class="font-medium">本科 · 艺术设计</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-briefcase"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-textLight">职业</div>
+                                        <div class="font-medium">UI设计师 · 内容创作者</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 社交媒体链接 -->
+                            <div class="flex space-x-4">
+                                <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fa fa-book"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fa fa-weibo"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fa fa-wechat"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                                    <i class="fa fa-instagram"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 教育经历 -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8">教育经历</h2>
+                <div class="timeline-container">
+                    <!-- 教育经历1 -->
+                    <div class="timeline-item">
+                        <div class="bg-neutral p-6 rounded-xl shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4">
+                                <h3 class="text-xl font-bold">上海视觉艺术学院</h3>
+                                <span class="text-sm text-textLight mt-2 sm:mt-0">2016年9月 - 2020年6月</span>
+                            </div>
+                            <div class="text-primary font-medium mb-2">艺术设计 · 本科</div>
+                            <p class="text-textLight leading-relaxed">
+                                主修视觉传达设计，辅修数字媒体艺术。在校期间，我积极参与各种设计比赛和实践项目，获得了多项奖项和荣誉。通过系统的学习和实践，我掌握了扎实的设计理论基础和专业技能，为今后的职业发展奠定了坚实的基础。
+                            </p>
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">视觉传达</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">UI设计</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">平面设计</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">品牌设计</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 教育经历2 -->
+                    <div class="timeline-item">
+                        <div class="bg-neutral p-6 rounded-xl shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4">
+                                <h3 class="text-xl font-bold">复旦大学</h3>
+                                <span class="text-sm text-textLight mt-2 sm:mt-0">2021年9月 - 2023年6月</span>
+                            </div>
+                            <div class="text-primary font-medium mb-2">工商管理 · 硕士（在职）</div>
+                            <p class="text-textLight leading-relaxed">
+                                为了提升自己的商业素养和管理能力，我选择了在职攻读工商管理硕士学位。通过学习，我系统地掌握了市场营销、人力资源管理、财务管理等方面的知识，拓宽了自己的视野，能够更好地理解和把握市场趋势，为我的内容创作和项目管理提供了有力的支持。
+                            </p>
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">市场营销</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">品牌管理</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">项目管理</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 工作经历 -->
+        <section class="py-12 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8">工作经历</h2>
+                <div class="timeline-container">
+                    <!-- 工作经历1 -->
+                    <div class="timeline-item">
+                        <div class="bg-white p-6 rounded-xl shadow-soft">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4">
+                                <h3 class="text-xl font-bold">阿里巴巴集团</h3>
+                                <span class="text-sm text-textLight mt-2 sm:mt-0">2020年7月 - 2022年3月</span>
+                            </div>
+                            <div class="text-primary font-medium mb-2">UI设计师</div>
+                            <p class="text-textLight leading-relaxed mb-4">
+                                负责阿里巴巴旗下电商平台的用户界面设计和用户体验优化。参与了多个重要项目的设计工作，包括移动端App界面设计、网页端界面改版、用户体验调研等。通过深入了解用户需求和市场趋势，我设计出了简洁、美观、易用的界面，提升了用户的使用体验和满意度。
+                            </p>
+                            <div class="mb-4">
+                                <h4 class="font-bold mb-2">主要工作成果：</h4>
+                                <ul class="space-y-2 text-textLight">
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-primary mt-1"></i>
+                                        <span>参与设计的电商平台界面改版项目，用户活跃度提升了30%，转化率提升了25%</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-primary mt-1"></i>
+                                        <span>设计了一套完整的UI组件库，提高了团队的设计效率和一致性</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-primary mt-1"></i>
+                                        <span>主导了用户体验调研项目，收集并分析了1000+用户的反馈，为产品优化提供了重要依据</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">UI设计</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">用户体验</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">原型设计</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">电商平台</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 工作经历2 -->
+                    <div class="timeline-item">
+                        <div class="bg-white p-6 rounded-xl shadow-soft">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4">
+                                <h3 class="text-xl font-bold">小红书</h3>
+                                <span class="text-sm text-textLight mt-2 sm:mt-0">2022年4月 - 至今</span>
+                            </div>
+                            <div class="text-primary font-medium mb-2">内容创作者 · 市场推广专家</div>
+                            <p class="text-textLight leading-relaxed mb-4">
+                                作为一名全职的小红书内容创作者和市场推广专家，我专注于分享时尚穿搭、美妆技巧和生活方式。通过持续输出高质量的内容，我已经积累了超过20万的粉丝，成为了小红书平台上颇具影响力的时尚博主。同时，我还为多个品牌提供市场推广咨询服务，帮助品牌提升知名度和销售额。
+                            </p>
+                            <div class="mb-4">
+                                <h4 class="font-bold mb-2">主要工作成果：</h4>
+                                <ul class="space-y-2 text-textLight">
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-primary mt-1"></i>
+                                        <span>运营的小红书账号粉丝量从0增长到20万+，单篇笔记最高阅读量超过100万</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-primary mt-1"></i>
+                                        <span>与50+知名品牌合作，完成了100+商业推广项目，帮助品牌实现了销售额的大幅增长</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-primary mt-1"></i>
+                                        <span>发起的#夏日穿搭挑战#话题活动，获得了超过1000万的曝光量和5万+的参与度</span>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa fa-check-circle text-primary mt-1"></i>
+                                        <span>开发了时尚穿搭指南APP，上线6个月内获得了10万+的下载量和5万+的活跃用户</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">内容创作</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">市场推广</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">社交媒体运营</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">品牌合作</span>
+                                <span class="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full">时尚穿搭</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 专业技能 -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8">专业技能</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- 设计技能 -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-6">设计技能</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">UI/UX设计</span>
+                                    <span class="text-primary font-medium">95%</span>
+                                </div>
+                                <div class="skill-bar">
+                                    <div class="skill-progress" style="width: 95%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">平面设计</span>
+                                    <span class="text-primary font-medium">90%</span>
+                                </div>
+                                <div class="skill-bar">
+                                    <div class="skill-progress" style="width: 90%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">品牌设计</span>
+                                    <span class="text-primary font-medium">85%</span>
+                                </div>
+                                <div class="skill-bar">
+                                    <div class="skill-progress" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">插画设计</span>
+                                    <span class="text-primary font-medium">80%</span>
+                                </div>
+                                <div class="skill-bar">
+                                    <div class="skill-progress" style="width: 80%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 软技能 -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-6">软技能</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">内容创作</span>
+                                    <span class="text-primary font-medium">95%</span>
+                                </div>
+                                <div class="skill-bar">
+                                    <div class="skill-progress" style="width: 95%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">市场推广</span>
+                                    <span class="text-primary font-medium">90%</span>
+                                </div>
+                                <div class="skill-bar">
+                                    <div class="skill-progress" style="width: 90%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">项目管理</span>
+                                    <span class="text-primary font-medium">85%</span>
+                                </div>
+                                <div class="skill-bar">
+                                    <div class="skill-progress" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">团队协作</span>
+                                    <span class="text-primary font-medium">92%</span>
+                                </div>
+                                <div class="skill-bar">
+                                    <div class="skill-progress" style="width: 92%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 技能标签 -->
+                <div class="mt-12">
+                    <h3 class="text-xl font-bold mb-6">技能标签</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">Photoshop</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">Illustrator</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">Figma</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">Sketch</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">Premiere Pro</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">After Effects</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">HTML/CSS</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">JavaScript</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">React</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">社交媒体运营</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">内容创作</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">市场分析</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">品牌营销</span>
+                        <span class="px-4 py-2 bg-neutral rounded-full text-textLight">数据分析</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 兴趣爱好 -->
+        <section class="py-12 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8">兴趣爱好</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <!-- 爱好1 -->
+                    <div class="text-center">
+                        <div class="hobby-icon mx-auto mb-4">
+                            <i class="fa fa-shopping-bag"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">时尚穿搭</h3>
+                        <p class="text-textLight text-sm">热衷于发现和分享最新的时尚趋势和穿搭技巧</p>
+                    </div>
+                    <!-- 爱好2 -->
+                    <div class="text-center">
+                        <div class="hobby-icon mx-auto mb-4">
+                            <i class="fa fa-camera"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">摄影</h3>
+                        <p class="text-textLight text-sm">喜欢用镜头记录生活中的美好瞬间和旅行见闻</p>
+                    </div>
+                    <!-- 爱好3 -->
+                    <div class="text-center">
+                        <div class="hobby-icon mx-auto mb-4">
+                            <i class="fa fa-plane"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">旅行</h3>
+                        <p class="text-textLight text-sm">足迹遍布10多个国家，喜欢探索不同的文化和风景</p>
+                    </div>
+                    <!-- 爱好4 -->
+                    <div class="text-center">
+                        <div class="hobby-icon mx-auto mb-4">
+                            <i class="fa fa-book"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">阅读</h3>
+                        <p class="text-textLight text-sm">每月阅读5-8本书，涵盖设计、心理学、商业等领域</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start space-x-2 mb-2">
+                        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">大</div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                    </div>
+                    <p class="text-textLight text-sm max-w-md mx-auto md:mx-0">分享生活中的美好瞬间，记录成长的点点滴滴。</p>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-book"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-weibo"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-wechat"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 mt-8 pt-8 text-center text-textLight text-sm">
+                <p>© 2024 大王的主页. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300">
+        <i class="fa fa-angle-up text-xl"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        const backToTop = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.remove('shadow-sm');
+                backToTop.classList.remove('opacity-0', 'invisible');
+                backToTop.classList.add('opacity-100', 'visible');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.add('shadow-sm');
+                backToTop.classList.add('opacity-0', 'invisible');
+                backToTop.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                // 关闭移动端菜单
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 返回顶部按钮点击事件
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 技能进度条动画
+        document.addEventListener('DOMContentLoaded', () => {
+            const skillProgresses = document.querySelectorAll('.skill-progress');
+            
+            // 设置一个观察器，当元素进入视口时触发动画
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const progress = entry.target;
+                        const width = progress.style.width;
+                        progress.style.width = '0';
+                        
+                        // 使用setTimeout确保样式已经应用
+                        setTimeout(() => {
+                            progress.style.width = width;
+                        }, 100);
+                        
+                        // 只观察一次
+                        observer.unobserve(progress);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            // 观察所有技能进度条
+            skillProgresses.forEach(progress => {
+                observer.observe(progress);
+            });
+        });
+    </script>
+</body>
+</html>

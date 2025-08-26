@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大王的个人主页</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        // 配置Tailwind自定义颜色和字体
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff7675', // 二次元粉紫色
+                        secondary: '#74b9ff', // 二次元蓝色
+                        accent: '#fdcb6e', // 二次元金色
+                        neutral: '#fff9e6', // 背景色 - 淡黄色
+                        text: '#2d3436', // 主要文字颜色
+                        textLight: '#636e72', // 次要文字颜色
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'hover': '0 10px 25px rgba(0, 0, 0, 0.12)',
+                        'anime': '0 8px 30px rgba(255, 118, 117, 0.2)',
+                    },
+                    animation: {
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'float-fast': 'float 4s ease-in-out infinite',
+                        'twinkle': 'twinkle 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        twinkle: {
+                            '0%, 100%': { opacity: 0.4, transform: 'scale(1)' },
+                            '50%': { opacity: 1, transform: 'scale(1.2)' },
+                        }
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-sm {
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            .text-shadow-anime {
+                text-shadow: 0 2px 8px rgba(255, 118, 117, 0.4);
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/90 hover:shadow-anime transform hover:scale-105;
+            }
+            .btn-outline {
+                @apply border border-primary text-primary py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/5 transform hover:scale-105;
+            }
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+            .animate-float-delay-1 {
+                animation: float 6s ease-in-out 1s infinite;
+            }
+            .animate-float-delay-2 {
+                animation: float 6s ease-in-out 2s infinite;
+            }
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-20px); }
+                100% { transform: translateY(0px); }
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.8s ease forwards;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-scale-in {
+                animation: scaleIn 0.6s ease forwards;
+            }
+            @keyframes scaleIn {
+                from { opacity: 0; transform: scale(0.9); }
+                to { opacity: 1; transform: scale(1); }
+            }
+            .anime-border {
+                position: relative;
+                border-radius: 12px;
+                overflow: hidden;
+            }
+            .anime-border::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(90deg, #ff7675, #74b9ff, #fdcb6e, #00b894);
+                animation: borderFlow 4s linear infinite;
+            }
+            @keyframes borderFlow {
+                0% { background-position: 0 0; }
+                100% { background-position: 300% 0; }
+            }
+        }
+    </style>
+    <style>
+        /* 全局样式 */
+        body {
+            scroll-behavior: smooth;
+            background-color: #fff9e6;
+            background-image: 
+                radial-gradient(#ff7675 1px, transparent 1px),
+                radial-gradient(#74b9ff 1px, transparent 1px);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            background-attachment: fixed;
+        }
+        /* 二次元风格的加载动画 */
+        .anime-loader {
+            width: 50px;
+            height: 50px;
+            position: relative;
+        }
+        .anime-loader div {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff7675;
+            animation: loader 1.2s ease-in-out infinite;
+        }
+        .anime-loader div:nth-child(1) { top: 25px; left: 25px; animation-delay: 0s; }
+        .anime-loader div:nth-child(2) { top: 10px; left: 25px; animation-delay: 0.15s; }
+        .anime-loader div:nth-child(3) { top: 10px; left: 10px; animation-delay: 0.3s; }
+        .anime-loader div:nth-child(4) { top: 25px; left: 10px; animation-delay: 0.45s; }
+        .anime-loader div:nth-child(5) { top: 40px; left: 10px; animation-delay: 0.6s; }
+        .anime-loader div:nth-child(6) { top: 40px; left: 25px; animation-delay: 0.75s; }
+        .anime-loader div:nth-child(7) { top: 40px; left: 40px; animation-delay: 0.9s; }
+        .anime-loader div:nth-child(8) { top: 25px; left: 40px; animation-delay: 1.05s; }
+        .anime-loader div:nth-child(9) { top: 10px; left: 40px; animation-delay: 1.2s; }
+        @keyframes loader { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.5); } }
+        
+        /* 二次元风格的卡片布局 */
+        .note-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff7675;
+            border-radius: 4px;
+            border: 2px solid #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #74b9ff;
+        }
+        /* 封面背景渐变 - 二次元风格 */
+        .cover-gradient {
+            background: linear-gradient(135deg, #fd79a8 0%, #74b9ff 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .cover-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.1) 0%, transparent 60%);
+        }
+        /* 装饰元素 */
+        .deco-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.7;
+            filter: blur(3px);
+        }
+        .deco-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.6);
+            filter: blur(1px);
+        }
+        /* 星星装饰 */
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+        /* 樱花飘落效果 */
+        .cherry-blossom {
+            position: absolute;
+            background-color: rgba(255, 195, 205, 0.8);
+            border-radius: 150% 0 150% 0;
+            animation: falling linear infinite;
+        }
+        @keyframes falling {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-neutral text-text antialiased">
+    <!-- 封面页面 -->
+    <section id="cover" class="cover-gradient min-h-screen flex items-center justify-center relative overflow-hidden">
+        <!-- 装饰元素 -->
+        <div class="deco-circle w-64 h-64 bg-white/10 -top-20 -left-20 animate-float-delay-1"></div>
+        <div class="deco-circle w-40 h-40 bg-white/10 top-1/4 -right-10 animate-float-delay-2"></div>
+        <div class="deco-circle w-80 h-80 bg-white/5 bottom-0 right-1/3 animate-float"></div>
+        
+        <!-- 星星装饰 -->
+        <div id="stars-container" class="absolute inset-0 overflow-hidden"></div>
+        
+        <!-- 樱花飘落效果 -->
+        <div id="cherry-blossoms-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+        
+        <!-- 点阵装饰 -->
+        <div id="dots-container" class="absolute inset-0 overflow-hidden"></div>
+        
+        <!-- 封面内容 -->
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 z-10">
+            <div class="flex flex-col items-center text-center">
+                <!-- 头像 -->
+                <div class="relative mb-8 animate-scale-in">
+                    <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full overflow-hidden border-4 border-white/30 shadow-lg">
+                        <img src="https://picsum.photos/id/40/400/400" alt="大王的猫咪头像" class="w-full h-full object-cover" />
+                    </div>
+                    <!-- 装饰皇冠 -->
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 text-white text-3xl animate-float">
+                        <i class="fa fa-crown" aria-hidden="true"></i>
+                    </div>
+                    <!-- 闪光效果 -->
+                    <div class="absolute -top-8 -right-8 text-yellow-300 text-2xl animate-pulse">
+                        <i class="fa fa-star" aria-hidden="true"></i>
+                    </div>
+                </div>
+                
+                <!-- 标题和简介 -->
+                <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-bold text-white mb-4 animate-fade-in text-shadow-anime" style="animation-delay: 0.3s">
+                    大王
+                </h1>
+                <p class="text-[clamp(1.1rem,3vw,1.5rem)] text-white/90 max-w-2xl mb-8 animate-fade-in" style="animation-delay: 0.5s">
+                    26岁的生活探险家 | 分享穿搭、美食、旅行和生活方式
+                </p>
+                
+                <!-- 社交媒体图标 -->
+                <div class="flex space-x-4 mb-10 animate-fade-in" style="animation-delay: 0.7s">
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-all duration-300 transform hover:scale-110">
+                        <i class="fa fa-book"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-all duration-300 transform hover:scale-110">
+                        <i class="fa fa-weibo"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-all duration-300 transform hover:scale-110">
+                        <i class="fa fa-wechat"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-all duration-300 transform hover:scale-110">
+                        <i class="fa fa-instagram"></i>
+                    </a>
+                </div>
+                
+                <!-- 进入按钮 -->
+                <a href="#home" class="btn-primary text-lg animate-fade-in" style="animation-delay: 0.9s">
+                    开始探索
+                    <i class="fa fa-angle-down ml-2"></i>
+                </a>
+            </div>
+        </div>
+        
+        <!-- 向下滚动指示 -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white/70 animate-bounce">
+            <i class="fa fa-angle-down text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- 顶部导航栏 - 二次元风格 -->
+    <header id="navbar" class="fixed top-0 left-0 w-full bg-white/95 backdrop-blur-md shadow-soft z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold shadow-md">大</div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="font-medium hover:text-primary transition-colors relative group">
+                        首页
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full rounded-full"></span>
+                    </a>
+                    <a href="#about" class="font-medium hover:text-primary transition-colors relative group">
+                        个人经历
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full rounded-full"></span>
+                    </a>
+                    <a href="#xiaohongshu" class="font-medium hover:text-primary transition-colors relative group">
+                        小红书
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full rounded-full"></span>
+                    </a>
+                    <a href="#projects" class="font-medium hover:text-primary transition-colors relative group">
+                        个人项目
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full rounded-full"></span>
+                    </a>
+                    <a href="#contact" class="font-medium hover:text-primary transition-colors relative group">
+                        联系方式
+                        <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full rounded-full"></span>
+                    </a>
+                </nav>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-text focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-md">
+            <div class="container mx-auto px-4 py-2 space-y-1">
+                <a href="#home" class="block py-3 font-medium hover:text-primary transition-colors">首页</a>
+                <a href="#about" class="block py-3 font-medium hover:text-primary transition-colors">个人经历</a>
+                <a href="#xiaohongshu" class="block py-3 font-medium hover:text-primary transition-colors">小红书</a>
+                <a href="#projects" class="block py-3 font-medium hover:text-primary transition-colors">个人项目</a>
+                <a href="#contact" class="block py-3 font-medium hover:text-primary transition-colors">联系方式</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="pt-16 sm:pt-20">
+        <!-- 英雄区 -->
+        <section id="home" class="relative bg-neutral min-h-[80vh] flex items-center py-20">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row items-center gap-8 sm:gap-12">
+                    <!-- 左侧文字 -->
+                    <div class="md:w-1/2 space-y-6">
+                        <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight">
+                            <span class="bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">你好，我是大王</span>
+                        </h2>
+                        <p class="text-[clamp(1rem,2vw,1.2rem)] text-textLight leading-relaxed">
+                            26岁的生活探险家，分享我的穿搭、美食、旅行和生活方式。
+                            欢迎来到我的个人空间！
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-4">
+                            <a href="#xiaohongshu" class="btn-primary">
+                                <i class="fa fa-book mr-2"></i>查看我的小红书笔记
+                            </a>
+                            <a href="#contact" class="btn-outline">
+                                <i class="fa fa-paper-plane mr-2"></i>联系我
+                            </a>
+                        </div>
+                        <!-- 数据统计 -->
+                        <div class="grid grid-cols-3 gap-4 pt-6">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold">26岁</div>
+                                <div class="text-textLight text-sm">年龄</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold">3年+</div>
+                                <div class="text-textLight text-sm">自媒体经验</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold">10k+</div>
+                                <div class="text-textLight text-sm">小红书粉丝</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 右侧图片 -->
+                    <div class="md:w-1/2 relative">
+                        <!-- 主要照片 - 二次元风格 -->
+                        <div class="relative z-10 overflow-hidden rounded-2xl shadow-anime animate-float anime-border">
+                            <img src="https://picsum.photos/id/64/800/1000" alt="大王的照片" class="w-full h-auto object-cover" />
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+                                <div class="text-white font-medium text-shadow">生活不止眼前的苟且，还有诗和远方</div>
+                            </div>
+                            <!-- 二次元风格贴纸 -->
+                            <div class="absolute -top-3 -right-3 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-bl-full rounded-tr-full shadow-sm text-primary font-medium animate-float-delay-1">
+                                <i class="fa fa-heart mr-1"></i> 超可爱
+                            </div>
+                        </div>
+                        <!-- 装饰元素 -->
+                        <div class="absolute -top-6 -right-6 w-24 h-24 bg-primary/10 rounded-full z-0"></div>
+                        <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-secondary/10 rounded-full z-0"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- 底部波浪装饰 -->
+            <div class="absolute bottom-0 left-0 w-full">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" class="w-full">
+                    <path fill="#fff9e6" fill-opacity="1" d="M0,64L48,69.3C96,75,192,85,288,80C384,75,480,53,576,48C672,43,768,53,864,53.3C960,53,1056,43,1152,48C1248,53,1344,75,1392,85.3L1440,96L1440,100L1392,100C1344,100,1248,100,1152,100C1056,100,960,100,864,100C768,100,672,100,576,100C480,100,384,100,288,100C192,100,96,100,48,100L0,100Z"></path>
+                </svg>
+            </div>
+        </section>
+
+        <!-- 个人经历部分 -->
+        <section id="about" class="py-20 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- 标题 -->
+                <div class="text-center mb-16">
+                    <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">个人经历</h2>
+                    <p class="text-textLight max-w-2xl mx-auto">了解我的成长故事和职业发展历程</p>
+                </div>
+                
+                <!-- 经历时间线 -->
+                <div class="max-w-3xl mx-auto">
+                    <!-- 教育经历 -->
+                    <div class="mb-12">
+                        <h3 class="text-xl font-bold mb-6 flex items-center">
+                            <i class="fa fa-graduation-cap text-primary mr-3"></i>教育经历
+                        </h3>
+                        <div class="space-y-6">
+                            <!-- 本科 -->
+                            <div class="relative pl-8 pb-6 border-l-2 border-gray-200 last:border-l-0 last:pb-0">
+                                <div class="absolute -left-3 top-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs">
+                                    <i class="fa fa-circle"></i>
+                                </div>
+                                <div class="font-bold text-lg">北京大学 - 市场营销专业</div>
+                                <div class="text-textLight">2015年9月 - 2019年6月</div>
+                                <p class="mt-2 text-textLight">主修市场营销，辅修数字媒体设计。在校期间担任学生会宣传委员，组织多项校园活动。</p>
+                            </div>
+                            <!-- 研究生 -->
+                            <div class="relative pl-8 pb-6 border-l-2 border-gray-200 last:border-l-0 last:pb-0">
+                                <div class="absolute -left-3 top-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs">
+                                    <i class="fa fa-circle"></i>
+                                </div>
+                                <div class="font-bold text-lg">复旦大学 - 品牌管理专业</div>
+                                <div class="text-textLight">2019年9月 - 2022年6月</div>
+                                <p class="mt-2 text-textLight">获得品牌管理硕士学位，研究方向为社交媒体营销。毕业设计获得校级优秀论文奖。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 工作经历 -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-6 flex items-center">
+                            <i class="fa fa-briefcase text-primary mr-3"></i>工作经历
+                        </h3>
+                        <div class="space-y-6">
+                            <!-- 第一份工作 -->
+                            <div class="relative pl-8 pb-6 border-l-2 border-gray-200 last:border-l-0 last:pb-0">
+                                <div class="absolute -left-3 top-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs">
+                                    <i class="fa fa-circle"></i>
+                                </div>
+                                <div class="font-bold text-lg">阿里巴巴 - 品牌营销专员</div>
+                                <div class="text-textLight">2022年7月 - 2023年12月</div>
+                                <p class="mt-2 text-textLight">负责电商平台品牌营销策划，参与618、双11等大型活动营销，提升品牌曝光度30%。</p>
+                            </div>
+                            <!-- 第二份工作 -->
+                            <div class="relative pl-8 pb-6 border-l-2 border-gray-200 last:border-l-0 last:pb-0">
+                                <div class="absolute -left-3 top-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs">
+                                    <i class="fa fa-circle"></i>
+                                </div>
+                                <div class="font-bold text-lg">自由创作者</div>
+                                <div class="text-textLight">2024年1月 - 至今</div>
+                                <p class="mt-2 text-textLight">全职小红书内容创作者，专注于生活方式、穿搭和美食分享，拥有10k+粉丝。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 技能图表 -->
+                <div class="mt-16 max-w-4xl mx-auto">
+                    <h3 class="text-xl font-bold mb-8 text-center">专业技能</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <canvas id="skillChart"></canvas>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>内容创作</span>
+                                    <span>90%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-primary h-2 rounded-full transform transition-transform duration-1000 scale-x-0 origin-left" style="--tw-scale-x: 0.9"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>社交媒体营销</span>
+                                    <span>85%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-primary h-2 rounded-full transform transition-transform duration-1000 scale-x-0 origin-left" style="--tw-scale-x: 0.85"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>品牌策划</span>
+                                    <span>80%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-primary h-2 rounded-full transform transition-transform duration-1000 scale-x-0 origin-left" style="--tw-scale-x: 0.8"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>摄影</span>
+                                    <span>75%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-primary h-2 rounded-full transform transition-transform duration-1000 scale-x-0 origin-left" style="--tw-scale-x: 0.75"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>视频编辑</span>
+                                    <span>70%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-primary h-2 rounded-full transform transition-transform duration-1000 scale-x-0 origin-left" style="--tw-scale-x: 0.7"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 小红书部分 -->
+        <section id="xiaohongshu" class="py-20 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- 标题 -->
+                <div class="text-center mb-16">
+                    <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">小红书笔记</h2>
+                    <p class="text-textLight max-w-2xl mx-auto">来看看我的生活分享吧！</p>
+                </div>
+                
+                <!-- 分类标签 -->
+                <div class="flex flex-wrap justify-center gap-3 mb-10">
+                    <button class="py-2 px-4 rounded-full bg-primary text-white font-medium">全部</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">穿搭</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">美食</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">旅行</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">生活方式</button>
+                </div>
+                
+                <!-- 笔记网格 -->
+                <div class="note-grid">
+                    <!-- 笔记1 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover anime-border">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/26/500/500" alt="穿搭笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">穿搭</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">夏季必备的5套清凉穿搭，舒适又时尚！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">分享我最近常穿的几套夏季穿搭，轻薄透气又时尚，适合日常通勤和周末出行~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 2.4k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 156
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 854
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记2 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover anime-border">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/42/500/500" alt="美食笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">美食</div>
+                            <!-- 二次元风格贴纸 -->
+                            <div class="absolute -top-3 -left-3 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-br-full rounded-tl-full shadow-sm text-accent font-medium animate-float-delay-1">
+                                <i class="fa fa-cutlery mr-1"></i> 超美味
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">上海隐藏版美食地图，这些店一定要打卡！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">作为一个地道的吃货，整理了我私藏的上海美食地图，从早餐到夜宵，让你吃遍上海滩~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 3.7k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 245
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 1.2k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记3 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover anime-border">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/30/500/500" alt="旅行笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">旅行</div>
+                            <!-- 二次元风格贴纸 -->
+                            <div class="absolute -top-3 -right-3 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-bl-full rounded-tr-full shadow-sm text-secondary font-medium animate-float-delay-2">
+                                <i class="fa fa-map-marker mr-1"></i> 热门
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">杭州3日游攻略，小众景点推荐不踩雷！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">刚从杭州回来，整理了一份超详细的3日游攻略，包含小众景点、美食推荐和交通路线~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 4.1k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 312
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 1.5k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记4 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover anime-border">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/62/500/500" alt="生活方式笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">生活方式</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">10个提升生活品质的小习惯，让你每天更充实！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">分享我坚持了一年的10个小习惯，从早起、阅读到运动，这些习惯让我的生活变得更加充实~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 2.9k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 189
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 1.1k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记5 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover anime-border">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/96/500/500" alt="穿搭笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">穿搭</div>
+                            <!-- 二次元风格贴纸 -->
+                            <div class="absolute -top-3 -left-3 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-br-full rounded-tl-full shadow-sm text-primary font-medium animate-float-delay-1">
+                                <i class="fa fa-magic mr-1"></i> 超实用
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">微胖女生初秋穿搭指南，遮肉显瘦技巧大公开！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">作为一个微胖女生，分享我的初秋穿搭技巧，如何选择合适的衣服，轻松遮肉显瘦~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 3.5k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 276
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 1.3k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记6 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover anime-border">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/292/500/500" alt="美食笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">美食</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">5分钟快手早餐，营养又健康！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">早起困难户必备的5分钟快手早餐，简单易做又营养，让你每天都能吃到热腾腾的早餐~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 2.2k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 143
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 897
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 查看更多按钮 -->
+                <div class="text-center mt-12">
+                    <a href="xiaohongshu.html" class="btn-outline inline-block">
+                        查看更多笔记
+                        <i class="fa fa-angle-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 个人项目部分 -->
+        <section id="projects" class="py-20 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- 标题 -->
+                <div class="text-center mb-16">
+                    <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">个人项目</h2>
+                    <p class="text-textLight max-w-2xl mx-auto">这些是我参与或主导的一些项目</p>
+                </div>
+                
+                <!-- 项目列表 -->
+                <div class="space-y-16">
+                    <!-- 项目1 -->
+                <div class="flex flex-col md:flex-row items-center gap-8 sm:gap-12">
+                    <div class="md:w-1/2">
+                        <div class="relative overflow-hidden rounded-xl shadow-anime anime-border">
+                            <img src="https://picsum.photos/id/3/800/600" alt="时尚穿搭指南APP" class="w-full h-auto object-cover" />
+                            <!-- 二次元风格装饰 -->
+                            <div class="absolute top-2 left-2 text-white bg-primary/80 px-2 py-1 rounded text-sm font-medium shadow-sm">
+                                <i class="fa fa-star mr-1"></i> 主推项目
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 space-y-4">
+                        <div class="inline-block py-1 px-3 bg-primary/10 text-primary rounded-full text-sm font-medium">移动应用</div>
+                        <h3 class="text-2xl font-bold text-shadow-anime">时尚穿搭指南APP</h3>
+                        <p class="text-textLight">一个帮助用户发现和分享时尚穿搭的移动应用，用户可以上传自己的穿搭照片，获取搭配建议，以及购买同款或相似单品。</p>
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">UI设计</span>
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">用户研究</span>
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">市场推广</span>
+                        </div>
+                        <div class="pt-4">
+                            <a href="project-detail.html" class="btn-outline transition-all duration-300 transform hover:translate-x-1">
+                                查看详情
+                                <i class="fa fa-external-link ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                    
+                    <!-- 项目2 -->
+                <div class="flex flex-col-reverse md:flex-row items-center gap-8 sm:gap-12">
+                    <div class="md:w-1/2 space-y-4">
+                        <div class="inline-block py-1 px-3 bg-primary/10 text-primary rounded-full text-sm font-medium">社交媒体活动</div>
+                        <h3 class="text-2xl font-bold text-shadow-anime">#夏日穿搭挑战 社交媒体活动</h3>
+                        <p class="text-textLight">发起的一项社交媒体挑战活动，鼓励用户分享自己的夏日穿搭，活动期间获得了超过1000万的曝光量和5万+的参与度。</p>
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">活动策划</span>
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">内容创作</span>
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">社交媒体营销</span>
+                        </div>
+                        <div class="pt-4">
+                            <a href="project-detail.html" class="btn-outline transition-all duration-300 transform hover:translate-x-1">
+                                查看详情
+                                <i class="fa fa-external-link ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <div class="relative overflow-hidden rounded-xl shadow-anime anime-border">
+                            <img src="https://picsum.photos/id/20/800/600" alt="夏日穿搭挑战活动" class="w-full h-auto object-cover" />
+                            <!-- 二次元风格装饰 -->
+                            <div class="absolute top-2 right-2 text-white bg-secondary/80 px-2 py-1 rounded text-sm font-medium shadow-sm">
+                                <i class="fa fa-fire mr-1"></i> 热门活动
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    
+                    <!-- 项目3 -->
+                <div class="flex flex-col md:flex-row items-center gap-8 sm:gap-12">
+                    <div class="md:w-1/2">
+                        <div class="relative overflow-hidden rounded-xl shadow-anime anime-border">
+                            <img src="https://picsum.photos/id/24/800/600" alt="个人穿搭博客" class="w-full h-auto object-cover" />
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 space-y-4">
+                        <div class="inline-block py-1 px-3 bg-primary/10 text-primary rounded-full text-sm font-medium">内容创作</div>
+                        <h3 class="text-2xl font-bold text-shadow-anime">个人穿搭博客</h3>
+                        <p class="text-textLight">定期更新的个人穿搭博客，分享搭配技巧、购物心得和时尚趋势分析，月均访问量超过5万。</p>
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">内容创作</span>
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">SEO优化</span>
+                            <span class="text-xs bg-neutral px-2 py-1 rounded-full">摄影</span>
+                        </div>
+                        <div class="pt-4">
+                            <a href="project-detail.html" class="btn-outline transition-all duration-300 transform hover:translate-x-1">
+                                查看详情
+                                <i class="fa fa-external-link ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系方式部分 -->
+        <section id="contact" class="py-20 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <!-- 标题 -->
+                <div class="text-center mb-16">
+                    <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">联系方式</h2>
+                    <p class="text-textLight max-w-2xl mx-auto">想与我合作或有任何问题？快来联系我吧！</p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-12">
+                    <!-- 联系信息 -->
+                    <div class="md:w-1/3 space-y-8">
+                        <!-- 社交媒体 -->
+                        <div class="bg-white p-6 rounded-xl shadow-anime anime-border relative overflow-hidden">
+                            <!-- 二次元装饰元素 -->
+                            <div class="absolute -top-8 -right-8 w-24 h-24 bg-primary/10 rounded-full blur-xl"></div>
+                            <div class="absolute -bottom-6 -left-6 w-16 h-16 bg-secondary/10 rounded-full blur-md"></div>
+                            <h3 class="font-bold text-lg mb-4 text-shadow-anime">社交媒体</h3>
+                            <div class="space-y-3">
+                                <a href="#" class="flex items-center gap-3 p-2 hover:bg-neutral rounded-lg transition-all duration-300 transform hover:translate-x-2">
+                                    <div class="w-10 h-10 rounded-full bg-[#FE2C55] flex items-center justify-center text-white shadow-md">
+                                        <i class="fa fa-book"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">小红书</div>
+                                        <div class="text-xs text-textLight">@大王的日常</div>
+                                    </div>
+                                </a>
+                                <a href="#" class="flex items-center gap-3 p-2 hover:bg-neutral rounded-lg transition-all duration-300 transform hover:translate-x-2">
+                                    <div class="w-10 h-10 rounded-full bg-[#1DA1F2] flex items-center justify-center text-white shadow-md">
+                                        <i class="fa fa-twitter"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">Twitter</div>
+                                        <div class="text-xs text-textLight">@dawang_daily</div>
+                                    </div>
+                                </a>
+                                <a href="#" class="flex items-center gap-3 p-2 hover:bg-neutral rounded-lg transition-all duration-300 transform hover:translate-x-2">
+                                    <div class="w-10 h-10 rounded-full bg-[#E60023] flex items-center justify-center text-white shadow-md">
+                                        <i class="fa fa-instagram"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">Instagram</div>
+                                        <div class="text-xs text-textLight">@dawang_daily</div>
+                                    </div>
+                                </a>
+                                <a href="#" class="flex items-center gap-3 p-2 hover:bg-neutral rounded-lg transition-all duration-300 transform hover:translate-x-2">
+                                    <div class="w-10 h-10 rounded-full bg-[#FF0000] flex items-center justify-center text-white shadow-md">
+                                        <i class="fa fa-youtube-play"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">YouTube</div>
+                                        <div class="text-xs text-textLight">大王的日常</div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- 联系信息 -->
+                        <div class="bg-white p-6 rounded-xl shadow-anime anime-border relative overflow-hidden">
+                            <!-- 二次元装饰元素 -->
+                            <div class="absolute -bottom-8 -right-8 w-24 h-24 bg-accent/10 rounded-full blur-xl"></div>
+                            <h3 class="font-bold text-lg mb-4 text-shadow-anime">联系信息</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3 transition-all duration-300 hover:translate-x-2">
+                                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                        <i class="fa fa-envelope"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">邮箱</div>
+                                        <div class="text-xs text-textLight">contact@dawang.com</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 transition-all duration-300 hover:translate-x-2">
+                                    <div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center text-secondary">
+                                        <i class="fa fa-phone"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">电话</div>
+                                        <div class="text-xs text-textLight">+86 131 **** 5678</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 transition-all duration-300 hover:translate-x-2">
+                                    <div class="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent">
+                                        <i class="fa fa-map-marker"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">地址</div>
+                                        <div class="text-xs text-textLight">上海市静安区南京西路1266号</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 联系表单 -->
+                    <div class="md:w-2/3">
+                        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-anime anime-border relative overflow-hidden">
+                            <!-- 二次元装饰元素 -->
+                            <div class="absolute -top-10 -left-10 w-32 h-32 bg-primary/5 rounded-full blur-xl"></div>
+                            <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-secondary/5 rounded-full blur-xl"></div>
+                            <h3 class="font-bold text-xl mb-6 text-shadow-anime">发送消息</h3>
+                            <form id="contact-form" class="space-y-6">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="name" class="block text-sm font-medium text-text mb-2">姓名</label>
+                                        <input type="text" id="name" name="name" class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-300 transform hover:scale-[1.02]" placeholder="请输入您的姓名">
+                                    </div>
+                                    <div>
+                                        <label for="email" class="block text-sm font-medium text-text mb-2">邮箱</label>
+                                        <input type="email" id="email" name="email" class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-300 transform hover:scale-[1.02]" placeholder="请输入您的邮箱">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="subject" class="block text-sm font-medium text-text mb-2">主题</label>
+                                    <input type="text" id="subject" name="subject" class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-300 transform hover:scale-[1.02]" placeholder="请输入消息主题">
+                                </div>
+                                <div>
+                                    <label for="message" class="block text-sm font-medium text-text mb-2">消息</label>
+                                    <textarea id="message" name="message" rows="5" class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-300 transform hover:scale-[1.02]" placeholder="请输入您的消息内容"></textarea>
+                                </div>
+                                <div>
+                                    <button type="submit" class="btn-primary w-full transition-all duration-300 transform hover:scale-[1.02] hover:shadow-lg">
+                                        <i class="fa fa-paper-plane mr-2"></i>发送消息
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gradient-to-br from-primary/10 to-secondary/5 py-12 relative overflow-hidden">
+        <!-- 二次元装饰元素 -->
+        <div class="absolute top-0 left-0 w-full h-full opacity-20">
+            <div class="absolute top-10 left-10 w-40 h-40 bg-primary rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 right-10 w-60 h-60 bg-secondary rounded-full blur-3xl"></div>
+            <div class="absolute top-1/2 left-1/4 w-32 h-32 bg-accent rounded-full blur-2xl"></div>
+        </div>
+        
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start space-x-2 mb-2">
+                        <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold shadow-md relative overflow-hidden">
+                            <span>大</span>
+                            <!-- 闪光效果 -->
+                            <div class="absolute -top-2 -left-2 w-6 h-12 bg-white opacity-30 rotate-12 transform -translate-x-12 animate-[glow_2s_infinite] rounded-full"></div>
+                        </div>
+                        <span class="text-xl font-bold text-shadow-anime bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                    </div>
+                    <p class="text-textLight text-sm max-w-md mx-auto md:mx-0">分享生活中的美好瞬间，记录成长的点点滴滴。</p>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300 transform hover:scale-110 shadow-anime">
+                        <i class="fa fa-book"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300 transform hover:scale-110 shadow-anime">
+                        <i class="fa fa-weibo"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300 transform hover:scale-110 shadow-anime">
+                        <i class="fa fa-wechat"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300 transform hover:scale-110 shadow-anime">
+                        <i class="fa fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200/30 mt-8 pt-8 text-center text-textLight text-sm">
+                <p>© 2024 大王的主页. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-anime transform transition-all duration-300 hover:scale-110 opacity-0 invisible">
+        <i class="fa fa-angle-up text-xl"></i>
+    </button>
+
+    <!-- 樱花效果容器 -->
+    <div id="sakura-container" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></div>
+
+    <!-- JavaScript -->
+    <script>
+        // 生成点阵装饰
+        function createDots() {
+            const container = document.getElementById('dots-container');
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const dotCount = 50; // 点的数量
+            
+            // 清空容器
+            container.innerHTML = '';
+            
+            // 创建点
+            for (let i = 0; i < dotCount; i++) {
+                const dot = document.createElement('div');
+                dot.classList.add('deco-dot');
+                
+                // 随机位置
+                const x = Math.random() * width;
+                const y = Math.random() * height;
+                
+                // 随机大小和透明度
+                const size = Math.random() * 4 + 2;
+                const opacity = Math.random() * 0.5 + 0.3;
+                
+                // 设置样式
+                dot.style.left = `${x}px`;
+                dot.style.top = `${y}px`;
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.opacity = opacity;
+                
+                // 随机动画延迟和持续时间
+                const delay = Math.random() * 2;
+                const duration = Math.random() * 3 + 2;
+                
+                dot.style.animation = `fadeInOut ${duration}s ease-in-out ${delay}s infinite alternate`;
+                
+                container.appendChild(dot);
+            }
+        }
+
+        // 樱花飘落效果
+        function createSakura() {
+            const container = document.getElementById('sakura-container');
+            const sakuraCount = 30; // 樱花数量
+            
+            // 清空容器
+            container.innerHTML = '';
+            
+            // 创建樱花
+            for (let i = 0; i < sakuraCount; i++) {
+                const sakura = document.createElement('div');
+                sakura.classList.add('sakura-petal');
+                
+                // 随机大小
+                const size = 5 + Math.random() * 10;
+                sakura.style.width = `${size}px`;
+                sakura.style.height = `${size}px`;
+                
+                // 随机位置
+                sakura.style.left = `${Math.random() * 100}vw`;
+                sakura.style.top = `-20px`;
+                
+                // 随机颜色
+                const colors = ['#ffb7c5', '#ffccd5', '#ffd7e0', '#ff9cae'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                sakura.style.backgroundColor = color;
+                sakura.style.boxShadow = `0 0 10px ${color}88`;
+                
+                // 随机动画
+                const delay = Math.random() * 5;
+                const duration = 10 + Math.random() * 15;
+                const rotation = Math.random() * 360;
+                const sway = Math.random() * 100 - 50;
+                
+                sakura.style.animation = `fall ${duration}s linear ${delay}s infinite`;
+                sakura.style.transform = `rotate(${rotation}deg)`;
+                sakura.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(sakura);
+            }
+        }
+        
+        // 添加淡入淡出动画和樱花动画
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = `
+            @keyframes fadeInOut {
+                from { opacity: 0.2; transform: scale(0.8); }
+                to { opacity: 0.8; transform: scale(1.2); }
+            }
+            
+            @keyframes fall {
+                0% {
+                    transform: translateY(0) rotate(0deg) translateX(0);
+                    opacity: 0;
+                }
+                10% {
+                    opacity: 1;
+                }
+                90% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(100vh) rotate(360deg) translateX(100px);
+                    opacity: 0;
+                }
+            }
+            
+            @keyframes glow {
+                0% {
+                    transform: translateX(-100%) rotate(12deg);
+                }
+                100% {
+                    transform: translateX(400%) rotate(12deg);
+                }
+            }
+            
+            .sakura-petal {
+                position: absolute;
+                border-radius: 150% 0 150% 0;
+                pointer-events: none;
+                animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+                z-index: 0;
+            }
+        `;
+        document.head.appendChild(styleSheet);
+        
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 创建点阵装饰
+            createDots();
+            
+            // 创建樱花效果
+            createSakura();
+            
+            // 窗口大小改变时重新创建点阵
+            window.addEventListener('resize', createDots);
+            
+            // 窗口大小改变时重新创建樱花
+            window.addEventListener('resize', createSakura);
+            
+            // 移动端菜单切换
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            menuToggle.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 导航栏滚动效果
+            const navbar = document.getElementById('navbar');
+            const backToTop = document.getElementById('back-to-top');
+            
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('shadow-md');
+                    navbar.classList.remove('shadow-sm');
+                    backToTop.classList.remove('opacity-0', 'invisible');
+                    backToTop.classList.add('opacity-100', 'visible');
+                } else {
+                    navbar.classList.remove('shadow-md');
+                    navbar.classList.add('shadow-sm');
+                    backToTop.classList.add('opacity-0', 'invisible');
+                    backToTop.classList.remove('opacity-100', 'visible');
+                }
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    // 关闭移动端菜单
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 返回顶部按钮点击事件
+            backToTop.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+            
+            // 技能图表
+            const ctx = document.getElementById('skillChart').getContext('2d');
+            const skillChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['内容创作', '社交媒体营销', '品牌策划', '摄影', '视频编辑'],
+                    datasets: [{
+                        label: '专业技能水平',
+                        data: [90, 85, 80, 75, 70],
+                        backgroundColor: 'rgba(255, 36, 66, 0.2)',
+                        borderColor: '#ff2442',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#ff2442',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#ff2442'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+            // 进度条动画
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.bg-primary.h-2.rounded-full');
+                progressBars.forEach(bar => {
+                    bar.classList.remove('scale-x-0');
+                });
+            }, 500);
+            
+            // 联系表单提交
+            const contactForm = document.getElementById('contact-form');
+            
+            if (contactForm) {
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // 简单的表单验证
+                    const name = document.getElementById('name').value;
+                    const email = document.getElementById('email').value;
+                    const message = document.getElementById('message').value;
+                    
+                    if (!name || !email || !message) {
+                        alert('请填写所有必填字段');
+                        return;
+                    }
+                    
+                    // 模拟表单提交
+                    alert('感谢您的留言！我会尽快回复您。');
+                    contactForm.reset();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

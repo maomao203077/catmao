@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大王的小红书笔记 | 大王的个人主页</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        // 配置Tailwind自定义颜色和字体
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff2442', // 小红书标志性红色
+                        secondary: '#ff7979', // 浅红色
+                        neutral: '#f8f8f8', // 背景色
+                        text: '#333333', // 主要文字颜色
+                        textLight: '#666666', // 次要文字颜色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'hover': '0 10px 25px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-sm {
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/90 hover:shadow-md;
+            }
+            .btn-outline {
+                @apply border border-primary text-primary py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/5;
+            }
+        }
+    </style>
+    <style>
+        /* 全局样式 */
+        body {
+            scroll-behavior: smooth;
+        }
+        /* 小红书风格的加载动画 */
+        .xiaohongshu-loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff2442;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* 小红书风格的卡片布局 */
+        .note-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff2442;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff7979;
+        }
+        /* 笔记详情页样式 */
+        .note-detail-image {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .note-detail-image img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+        }
+        .comment-input:focus-within {
+            border-color: #ff2442;
+            box-shadow: 0 0 0 2px rgba(255, 36, 66, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-neutral text-text antialiased">
+    <!-- 顶部导航栏 -->
+    <header id="navbar" class="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-sm shadow-sm z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">大</div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="font-medium hover:text-primary transition-colors">首页</a>
+                    <a href="index.html#about" class="font-medium hover:text-primary transition-colors">个人经历</a>
+                    <a href="xiaohongshu.html" class="font-medium text-primary transition-colors">小红书</a>
+                    <a href="index.html#projects" class="font-medium hover:text-primary transition-colors">个人项目</a>
+                    <a href="index.html#contact" class="font-medium hover:text-primary transition-colors">联系方式</a>
+                </nav>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-text focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-md">
+            <div class="container mx-auto px-4 py-2 space-y-1">
+                <a href="index.html" class="block py-3 font-medium hover:text-primary transition-colors">首页</a>
+                <a href="index.html#about" class="block py-3 font-medium hover:text-primary transition-colors">个人经历</a>
+                <a href="xiaohongshu.html" class="block py-3 font-medium text-primary transition-colors">小红书</a>
+                <a href="index.html#projects" class="block py-3 font-medium hover:text-primary transition-colors">个人项目</a>
+                <a href="index.html#contact" class="block py-3 font-medium hover:text-primary transition-colors">联系方式</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="pt-16 sm:pt-20">
+        <!-- 页面标题 -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h1 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold text-center">我的小红书笔记</h1>
+                <p class="text-textLight text-center max-w-2xl mx-auto mt-2">分享我的生活、穿搭、美食和旅行</p>
+            </div>
+        </section>
+
+        <!-- 笔记分类标签 -->
+        <section class="py-8 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button class="py-2 px-4 rounded-full bg-primary text-white font-medium">全部</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">穿搭</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">美食</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">旅行</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">生活方式</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">美妆</button>
+                    <button class="py-2 px-4 rounded-full bg-white text-textLight font-medium hover:bg-primary/5 transition-colors">健身</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 热门笔记 -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-10">热门笔记</h2>
+                
+                <!-- 热门笔记卡片 -->
+                <div class="bg-neutral rounded-xl overflow-hidden shadow-soft p-6 mb-12">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <!-- 笔记图片 -->
+                        <div class="md:w-2/5">
+                            <div class="note-detail-image aspect-square">
+                                <img src="https://picsum.photos/id/30/800/800" alt="杭州3日游攻略" class="w-full h-full object-cover" />
+                            </div>
+                        </div>
+                        <!-- 笔记内容 -->
+                        <div class="md:w-3/5 space-y-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full overflow-hidden">
+                                    <img src="https://picsum.photos/id/64/100/100" alt="大王的头像" class="w-full h-full object-cover" />
+                                </div>
+                                <div>
+                                    <div class="font-medium">大王的日常</div>
+                                    <div class="text-xs text-textLight">2024-05-15 发布</div>
+                                </div>
+                                <div class="ml-auto">
+                                    <button class="btn-outline">
+                                        <i class="fa fa-plus mr-1"></i>关注
+                                    </button>
+                                </div>
+                            </div>
+                            <h3 class="text-2xl font-bold">杭州3日游攻略，小众景点推荐不踩雷！</h3>
+                            <div class="text-textLight space-y-4">
+                                <p>刚从杭州回来，整理了一份超详细的3日游攻略，包含小众景点、美食推荐和交通路线~</p>
+                                <p><strong>✅ 行程安排：</strong></p>
+                                <p>Day 1: 西湖环线（断桥残雪→平湖秋月→曲院风荷→苏堤春晓→花港观鱼→雷峰塔）</p>
+                                <p>Day 2: 灵隐寺→龙井村→九溪烟树→宋城</p>
+                                <p>Day 3: 小河直街→拱宸桥→西溪湿地公园</p>
+                                <p><strong>🍜 美食推荐：</strong></p>
+                                <p>1. 知味观（西湖醋鱼、龙井虾仁）</p>
+                                <p>2. 奎元馆（片儿川面）</p>
+                                <p>3. 楼外楼（叫花鸡）</p>
+                                <p>4. 河坊街小吃（葱包桧、定胜糕）</p>
+                            </div>
+                            <div class="flex items-center gap-6 pt-2">
+                                <button class="flex items-center gap-2 text-textLight hover:text-primary transition-colors">
+                                    <i class="fa fa-heart-o text-xl"></i>
+                                    <span>4.1k</span>
+                                </button>
+                                <button class="flex items-center gap-2 text-textLight hover:text-primary transition-colors">
+                                    <i class="fa fa-comment-o text-xl"></i>
+                                    <span>312</span>
+                                </button>
+                                <button class="flex items-center gap-2 text-textLight hover:text-primary transition-colors">
+                                    <i class="fa fa-bookmark-o text-xl"></i>
+                                    <span>1.5k</span>
+                                </button>
+                                <button class="flex items-center gap-2 text-textLight hover:text-primary transition-colors">
+                                    <i class="fa fa-share-alt text-xl"></i>
+                                    <span>分享</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记标签 -->
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex flex-wrap gap-2">
+                            <a href="#" class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full hover:bg-primary/20 transition-colors">#杭州旅行</a>
+                            <a href="#" class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full hover:bg-primary/20 transition-colors">#旅行攻略</a>
+                            <a href="#" class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full hover:bg-primary/20 transition-colors">#小众景点</a>
+                            <a href="#" class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full hover:bg-primary/20 transition-colors">#美食推荐</a>
+                            <a href="#" class="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full hover:bg-primary/20 transition-colors">#周末去哪玩</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 最新笔记 -->
+        <section class="py-16 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-10">最新笔记</h2>
+                
+                <!-- 笔记网格 -->
+                <div class="note-grid">
+                    <!-- 笔记1 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/26/500/500" alt="穿搭笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">穿搭</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">夏季必备的5套清凉穿搭，舒适又时尚！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">分享我最近常穿的几套夏季穿搭，轻薄透气又时尚，适合日常通勤和周末出行~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 2.4k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 156
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 854
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记2 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/42/500/500" alt="美食笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">美食</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">上海隐藏版美食地图，这些店一定要打卡！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">作为一个地道的吃货，整理了我私藏的上海美食地图，从早餐到夜宵，让你吃遍上海滩~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 3.7k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 245
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 1.2k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记3 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/62/500/500" alt="生活方式笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">生活方式</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">10个提升生活品质的小习惯，让你每天更充实！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">分享我坚持了一年的10个小习惯，从早起、阅读到运动，这些习惯让我的生活变得更加充实~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 2.9k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 189
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 1.1k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记4 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/96/500/500" alt="穿搭笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">穿搭</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">微胖女生初秋穿搭指南，遮肉显瘦技巧大公开！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">作为一个微胖女生，分享我的初秋穿搭技巧，如何选择合适的衣服，轻松遮肉显瘦~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 3.5k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 276
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 1.3k
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记5 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/292/500/500" alt="美食笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">美食</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">5分钟快手早餐，营养又健康！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">早起困难户必备的5分钟快手早餐，简单易做又营养，让你每天都能吃到热腾腾的早餐~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 2.2k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 143
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 897
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记6 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/83/500/500" alt="美妆笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">美妆</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">夏日底妆持久不脱妆技巧，告别油光满面！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">夏天最烦恼的就是底妆脱妆，分享我的底妆持久技巧，让你的妆容保持整天清爽~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 1.9k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 167
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 756
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记7 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/174/500/500" alt="健身笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">健身</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">办公室拉伸运动，缓解久坐不适！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">长时间久坐办公容易导致腰酸背痛，分享几个简单的办公室拉伸动作，随时随地都能做~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 1.5k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 98
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 643
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 笔记8 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft card-hover">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/133/500/500" alt="旅行笔记" class="w-full h-64 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">旅行</div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold mb-2">厦门小众海岛攻略，人少景美超治愈！</h3>
+                            <p class="text-textLight text-sm mb-3 line-clamp-2">发现了厦门周边的一个小众海岛，人少景美海水清澈，适合周末放松度假~</p>
+                            <div class="flex justify-between items-center text-xs text-textLight">
+                                <div class="flex items-center">
+                                    <i class="fa fa-heart-o mr-1"></i> 2.8k
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-comment-o mr-1"></i> 213
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-bookmark-o mr-1"></i> 987
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 分页 -->
+                <div class="mt-12 flex justify-center">
+                    <div class="inline-flex rounded-md shadow-sm" aria-label="Pagination">
+                        <a href="#" class="py-2 px-4 border border-gray-300 rounded-l-lg bg-white text-sm font-medium text-textLight hover:bg-primary hover:text-white transition-colors">
+                            <i class="fa fa-angle-left"></i>
+                        </a>
+                        <a href="#" class="py-2 px-4 border-t border-b border-gray-300 bg-primary text-sm font-medium text-white">1</a>
+                        <a href="#" class="py-2 px-4 border-t border-b border-gray-300 bg-white text-sm font-medium text-textLight hover:bg-primary hover:text-white transition-colors">2</a>
+                        <a href="#" class="py-2 px-4 border-t border-b border-gray-300 bg-white text-sm font-medium text-textLight hover:bg-primary hover:text-white transition-colors">3</a>
+                        <a href="#" class="py-2 px-4 border border-gray-300 rounded-r-lg bg-white text-sm font-medium text-textLight hover:bg-primary hover:text-white transition-colors">
+                            <i class="fa fa-angle-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 用户数据统计 -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-4xl mx-auto bg-neutral rounded-xl overflow-hidden shadow-soft p-8">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                        <!-- 个人信息 -->
+                        <div class="flex items-center gap-4">
+                            <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-md">
+                                <img src="https://picsum.photos/id/64/200/200" alt="大王的头像" class="w-full h-full object-cover" />
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold">大王的日常</div>
+                                <div class="text-textLight">小红书优质生活方式博主</div>
+                                <button class="mt-2 btn-primary">
+                                    <i class="fa fa-plus mr-1"></i>关注我
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 数据统计 -->
+                        <div class="grid grid-cols-3 gap-6 text-center">
+                            <div>
+                                <div class="text-2xl font-bold">10.2k</div>
+                                <div class="text-textLight text-sm">粉丝</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold">268</div>
+                                <div class="text-textLight text-sm">笔记</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold">3.2m</div>
+                                <div class="text-textLight text-sm">获赞与收藏</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start space-x-2 mb-2">
+                        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">大</div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                    </div>
+                    <p class="text-textLight text-sm max-w-md mx-auto md:mx-0">分享生活中的美好瞬间，记录成长的点点滴滴。</p>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-book"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-weibo"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-wechat"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 mt-8 pt-8 text-center text-textLight text-sm">
+                <p>© 2024 大王的主页. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300">
+        <i class="fa fa-angle-up text-xl"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        const backToTop = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.remove('shadow-sm');
+                backToTop.classList.remove('opacity-0', 'invisible');
+                backToTop.classList.add('opacity-100', 'visible');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.add('shadow-sm');
+                backToTop.classList.add('opacity-0', 'invisible');
+                backToTop.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                // 关闭移动端菜单
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 返回顶部按钮点击事件
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 分类标签点击效果
+        const categoryButtons = document.querySelectorAll('.py-2.px-4.rounded-full');
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // 移除所有按钮的选中状态
+                categoryButtons.forEach(btn => {
+                    btn.classList.remove('bg-primary', 'text-white');
+                    btn.classList.add('bg-white', 'text-textLight', 'hover:bg-primary/5');
+                });
+                // 添加当前按钮的选中状态
+                button.classList.remove('bg-white', 'text-textLight', 'hover:bg-primary/5');
+                button.classList.add('bg-primary', 'text-white');
+            });
+        });
+    </script>
+</body>
+</html>

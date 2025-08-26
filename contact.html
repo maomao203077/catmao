@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系方式 | 大王的个人主页</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        // 配置Tailwind自定义颜色和字体
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff2442', // 小红书标志性红色
+                        secondary: '#ff7979', // 浅红色
+                        neutral: '#f8f8f8', // 背景色
+                        text: '#333333', // 主要文字颜色
+                        textLight: '#666666', // 次要文字颜色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'hover': '0 10px 25px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-sm {
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/90 hover:shadow-md;
+            }
+            .btn-outline {
+                @apply border border-primary text-primary py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/5;
+            }
+        }
+    </style>
+    <style>
+        /* 全局样式 */
+        body {
+            scroll-behavior: smooth;
+        }
+        /* 小红书风格的加载动画 */
+        .xiaohongshu-loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff2442;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff2442;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff7979;
+        }
+        /* 联系方式页面样式 */
+        .contact-card {
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+        .social-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .social-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #ff2442;
+            box-shadow: 0 0 0 3px rgba(255, 36, 66, 0.1);
+        }
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            resize: vertical;
+            min-height: 120px;
+            background-color: white;
+        }
+        .form-textarea:focus {
+            outline: none;
+            border-color: #ff2442;
+            box-shadow: 0 0 0 3px rgba(255, 36, 66, 0.1);
+        }
+        .map-container {
+            border-radius: 12px;
+            overflow: hidden;
+            height: 300px;
+        }
+    </style>
+</head>
+<body class="bg-neutral text-text antialiased">
+    <!-- 顶部导航栏 -->
+    <header id="navbar" class="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-sm shadow-sm z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">大</div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="font-medium hover:text-primary transition-colors">首页</a>
+                    <a href="index.html#about" class="font-medium hover:text-primary transition-colors">个人经历</a>
+                    <a href="xiaohongshu.html" class="font-medium hover:text-primary transition-colors">小红书</a>
+                    <a href="index.html#projects" class="font-medium hover:text-primary transition-colors">个人项目</a>
+                    <a href="#" class="font-medium text-primary transition-colors">联系方式</a>
+                </nav>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-text focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-md">
+            <div class="container mx-auto px-4 py-2 space-y-1">
+                <a href="index.html" class="block py-3 font-medium hover:text-primary transition-colors">首页</a>
+                <a href="index.html#about" class="block py-3 font-medium hover:text-primary transition-colors">个人经历</a>
+                <a href="xiaohongshu.html" class="block py-3 font-medium hover:text-primary transition-colors">小红书</a>
+                <a href="index.html#projects" class="block py-3 font-medium hover:text-primary transition-colors">个人项目</a>
+                <a href="#" class="block py-3 font-medium text-primary transition-colors">联系方式</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="pt-16 sm:pt-20">
+        <!-- 联系方式头部 -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <div class="inline-block py-1 px-3 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">联系我</div>
+                        <h1 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold">联系方式</h1>
+                    </div>
+                    <a href="index.html#contact" class="btn-outline">
+                        <i class="fa fa-arrow-left mr-2"></i>返回主页
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系方式卡片 -->
+        <section class="py-12 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 联系方式1 -->
+                    <div class="contact-card bg-white p-6 text-center">
+                        <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl mx-auto mb-4">
+                            <i class="fa fa-envelope-o"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">邮箱</h3>
+                        <p class="text-textLight mb-4">工作合作请联系我的邮箱</p>
+                        <a href="mailto:wang@example.com" class="text-primary font-medium hover:underline">
+                            wang@example.com
+                        </a>
+                    </div>
+                    <!-- 联系方式2 -->
+                    <div class="contact-card bg-white p-6 text-center">
+                        <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl mx-auto mb-4">
+                            <i class="fa fa-wechat"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">微信</h3>
+                        <p class="text-textLight mb-4">添加微信请备注来意</p>
+                        <div class="font-medium">WangStyle_26</div>
+                    </div>
+                    <!-- 联系方式3 -->
+                    <div class="contact-card bg-white p-6 text-center">
+                        <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl mx-auto mb-4">
+                            <i class="fa fa-phone"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">电话</h3>
+                        <p class="text-textLight mb-4">工作时间：周一至周五 9:00-18:00</p>
+                        <div class="font-medium">+86 138 **** 5678</div>
+                    </div>
+                    <!-- 联系方式4 -->
+                    <div class="contact-card bg-white p-6 text-center">
+                        <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary text-2xl mx-auto mb-4">
+                            <i class="fa fa-map-marker"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">地址</h3>
+                        <p class="text-textLight mb-4">上海市静安区南京西路1266号</p>
+                        <div class="font-medium">恒隆广场28楼</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 社交媒体链接 -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8 text-center">关注我的社交媒体</h2>
+                <div class="flex flex-wrap justify-center gap-8">
+                    <!-- 社交媒体1 -->
+                    <div class="text-center">
+                        <div class="social-icon bg-red-500 mx-auto mb-4">
+                            <i class="fa fa-book"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">小红书</h3>
+                        <p class="text-textLight text-sm mb-2">@大王的时尚日记</p>
+                        <div class="text-primary text-sm">20万+ 粉丝</div>
+                    </div>
+                    <!-- 社交媒体2 -->
+                    <div class="text-center">
+                        <div class="social-icon bg-red-600 mx-auto mb-4">
+                            <i class="fa fa-weibo"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">微博</h3>
+                        <p class="text-textLight text-sm mb-2">@大王Style</p>
+                        <div class="text-primary text-sm">15万+ 粉丝</div>
+                    </div>
+                    <!-- 社交媒体3 -->
+                    <div class="text-center">
+                        <div class="social-icon bg-pink-500 mx-auto mb-4">
+                            <i class="fa fa-instagram"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">Instagram</h3>
+                        <p class="text-textLight text-sm mb-2">@wang.style</p>
+                        <div class="text-primary text-sm">8万+ 粉丝</div>
+                    </div>
+                    <!-- 社交媒体4 -->
+                    <div class="text-center">
+                        <div class="social-icon bg-blue-500 mx-auto mb-4">
+                            <i class="fa fa-youtube-play"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">YouTube</h3>
+                        <p class="text-textLight text-sm mb-2">大王Style</p>
+                        <div class="text-primary text-sm">5万+ 订阅</div>
+                    </div>
+                    <!-- 社交媒体5 -->
+                    <div class="text-center">
+                        <div class="social-icon bg-purple-500 mx-auto mb-4">
+                            <i class="fa fa-behance"></i>
+                        </div>
+                        <h3 class="font-bold mb-2">Behance</h3>
+                        <p class="text-textLight text-sm mb-2">王Design</p>
+                        <div class="text-primary text-sm">设计作品集</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系表单 -->
+        <section class="py-12 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-xl overflow-hidden shadow-soft p-6 sm:p-8">
+                    <h2 class="text-2xl font-bold mb-8 text-center">给我留言</h2>
+                    <div class="max-w-2xl mx-auto">
+                        <form id="contact-form" class="space-y-6">
+                            <!-- 姓名和邮箱 -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-textLight mb-2">姓名</label>
+                                    <input type="text" id="name" name="name" class="form-input" placeholder="请输入您的姓名" required>
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-textLight mb-2">邮箱</label>
+                                    <input type="email" id="email" name="email" class="form-input" placeholder="请输入您的邮箱" required>
+                                </div>
+                            </div>
+                            <!-- 主题 -->
+                            <div>
+                                <label for="subject" class="block text-sm font-medium text-textLight mb-2">主题</label>
+                                <input type="text" id="subject" name="subject" class="form-input" placeholder="请输入留言主题" required>
+                            </div>
+                            <!-- 留言内容 -->
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-textLight mb-2">留言内容</label>
+                                <textarea id="message" name="message" class="form-textarea" placeholder="请输入您的留言内容..." required></textarea>
+                            </div>
+                            <!-- 提交按钮 -->
+                            <div class="text-center">
+                                <button type="submit" class="btn-primary px-8 py-3 text-lg">
+                                    <i class="fa fa-paper-plane mr-2"></i>发送留言
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 常见问题 -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8 text-center">常见问题</h2>
+                <div class="max-w-3xl mx-auto space-y-4">
+                    <!-- 问题1 -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left focus:outline-none">
+                            <span class="font-bold">如何与您进行商业合作？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6">
+                            <p class="text-textLight leading-relaxed">
+                                非常感谢您对我的关注和认可！如果您有商业合作的意向，请通过邮箱（wang@example.com）或微信（WangStyle_26）与我联系。在联系时，请简要介绍您的品牌和合作需求，我会在2-3个工作日内回复您。
+                            </p>
+                        </div>
+                    </div>
+                    <!-- 问题2 -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left focus:outline-none">
+                            <span class="font-bold">您的小红书笔记更新频率是多少？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6">
+                            <p class="text-textLight leading-relaxed">
+                                我目前保持每周更新3-4篇笔记的频率，内容涵盖时尚穿搭、美妆技巧、生活方式等多个方面。为了保证内容质量，我会花大量时间进行选题、拍摄和后期制作，确保每一篇笔记都能给粉丝带来价值。
+                            </p>
+                        </div>
+                    </div>
+                    <!-- 问题3 -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left focus:outline-none">
+                            <span class="font-bold">如何参加您发起的穿搭挑战活动？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6">
+                            <p class="text-textLight leading-relaxed">
+                                我会定期在小红书上发起穿搭挑战活动，您可以通过关注我的小红书账号（@大王的时尚日记）及时了解活动信息。参与活动非常简单，只需按照活动要求发布相关笔记，并添加指定的话题标签即可。表现优秀的参与者还有机会获得精美的奖品哦！
+                            </p>
+                        </div>
+                    </div>
+                    <!-- 问题4 -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left focus:outline-none">
+                            <span class="font-bold">您是否提供个人穿搭咨询服务？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6">
+                            <p class="text-textLight leading-relaxed">
+                                是的，我提供个人穿搭咨询服务。这项服务包括风格诊断、衣橱整理、单品推荐、搭配指导等多个方面。如果您有这方面的需求，请通过邮箱或微信与我联系，我会为您提供详细的服务内容和价格信息。
+                            </p>
+                        </div>
+                    </div>
+                    <!-- 问题5 -->
+                    <div class="border border-gray-200 rounded-lg overflow-hidden">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left focus:outline-none">
+                            <span class="font-bold">您的时尚穿搭指南APP如何下载？</span>
+                            <i class="fa fa-chevron-down text-primary transition-transform duration-300"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6">
+                            <p class="text-textLight leading-relaxed">
+                                我的时尚穿搭指南APP目前已在苹果应用商店和各大安卓应用商店上线，您可以直接搜索"时尚穿搭指南"或"大王Style"进行下载。APP提供个性化的穿搭推荐、搭配技巧分享、购物链接等功能，希望能帮助您提升穿搭品味。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start space-x-2 mb-2">
+                        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">大</div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                    </div>
+                    <p class="text-textLight text-sm max-w-md mx-auto md:mx-0">分享生活中的美好瞬间，记录成长的点点滴滴。</p>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-book"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-weibo"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-wechat"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 mt-8 pt-8 text-center text-textLight text-sm">
+                <p>© 2024 大王的主页. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300">
+        <i class="fa fa-angle-up text-xl"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        const backToTop = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.remove('shadow-sm');
+                backToTop.classList.remove('opacity-0', 'invisible');
+                backToTop.classList.add('opacity-100', 'visible');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.add('shadow-sm');
+                backToTop.classList.add('opacity-0', 'invisible');
+                backToTop.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                // 关闭移动端菜单
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 返回顶部按钮点击事件
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+        
+        // 常见问题折叠效果
+        document.addEventListener('DOMContentLoaded', () => {
+            const faqToggles = document.querySelectorAll('.faq-toggle');
+            
+            faqToggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const content = toggle.nextElementSibling;
+                    const icon = toggle.querySelector('i');
+                    
+                    // 切换内容显示/隐藏
+                    content.classList.toggle('hidden');
+                    
+                    // 切换图标旋转
+                    if (content.classList.contains('hidden')) {
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+        });
+        
+        // 联系表单提交处理
+        document.getElementById('contact-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            
+            // 这里是表单提交的模拟处理
+            // 在实际应用中，你需要将表单数据发送到服务器
+            
+            // 显示提交成功的提示
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fa fa-check mr-2"></i>提交成功！';
+            submitButton.classList.add('bg-green-500');
+            submitButton.classList.remove('bg-primary');
+            
+            // 重置表单
+            this.reset();
+            
+            // 3秒后恢复按钮状态
+            setTimeout(() => {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalText;
+                submitButton.classList.remove('bg-green-500');
+                submitButton.classList.add('bg-primary');
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

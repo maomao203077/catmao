@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目详情 | 大王的个人主页</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        // 配置Tailwind自定义颜色和字体
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff2442', // 小红书标志性红色
+                        secondary: '#ff7979', // 浅红色
+                        neutral: '#f8f8f8', // 背景色
+                        text: '#333333', // 主要文字颜色
+                        textLight: '#666666', // 次要文字颜色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.08)',
+                        'hover': '0 10px 25px rgba(0, 0, 0, 0.12)',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-sm {
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-hover hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/90 hover:shadow-md;
+            }
+            .btn-outline {
+                @apply border border-primary text-primary py-2 px-4 rounded-full font-medium transition-all duration-300 hover:bg-primary/5;
+            }
+        }
+    </style>
+    <style>
+        /* 全局样式 */
+        body {
+            scroll-behavior: smooth;
+        }
+        /* 小红书风格的加载动画 */
+        .xiaohongshu-loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff2442;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff2442;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff7979;
+        }
+        /* 项目详情页样式 */
+        .project-image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .project-image {
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        .project-image:hover {
+            transform: scale(1.03);
+        }
+        .timeline-item {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 30px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ff2442;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 12px;
+            width: 2px;
+            height: calc(100% + 18px);
+            background-color: #e5e7eb;
+        }
+        .timeline-item:last-child::after {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-neutral text-text antialiased">
+    <!-- 顶部导航栏 -->
+    <header id="navbar" class="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-sm shadow-sm z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">大</div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="font-medium hover:text-primary transition-colors">首页</a>
+                    <a href="index.html#about" class="font-medium hover:text-primary transition-colors">个人经历</a>
+                    <a href="xiaohongshu.html" class="font-medium hover:text-primary transition-colors">小红书</a>
+                    <a href="index.html#projects" class="font-medium text-primary transition-colors">个人项目</a>
+                    <a href="index.html#contact" class="font-medium hover:text-primary transition-colors">联系方式</a>
+                </nav>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-text focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-md">
+            <div class="container mx-auto px-4 py-2 space-y-1">
+                <a href="index.html" class="block py-3 font-medium hover:text-primary transition-colors">首页</a>
+                <a href="index.html#about" class="block py-3 font-medium hover:text-primary transition-colors">个人经历</a>
+                <a href="xiaohongshu.html" class="block py-3 font-medium hover:text-primary transition-colors">小红书</a>
+                <a href="index.html#projects" class="block py-3 font-medium text-primary transition-colors">个人项目</a>
+                <a href="index.html#contact" class="block py-3 font-medium hover:text-primary transition-colors">联系方式</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="pt-16 sm:pt-20">
+        <!-- 项目标题区 -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <div class="inline-block py-1 px-3 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">移动应用</div>
+                        <h1 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold">时尚穿搭指南APP</h1>
+                    </div>
+                    <div class="flex gap-4">
+                        <a href="index.html#projects" class="btn-outline">
+                            <i class="fa fa-arrow-left mr-2"></i>返回项目列表
+                        </a>
+                        <a href="#" class="btn-primary">
+                            <i class="fa fa-external-link mr-2"></i>查看演示
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 项目概述 -->
+        <section class="py-12 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-xl overflow-hidden shadow-soft p-6 sm:p-8">
+                    <h2 class="text-2xl font-bold mb-6">项目概述</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <!-- 项目描述 -->
+                        <div class="md:col-span-2 space-y-4">
+                            <p class="text-textLight leading-relaxed">
+                                时尚穿搭指南APP是一个帮助用户发现和分享时尚穿搭的移动应用，用户可以上传自己的穿搭照片，获取搭配建议，以及购买同款或相似单品。该项目旨在为时尚爱好者提供一个交流平台，同时帮助普通用户提升穿搭品味。
+                            </p>
+                            <p class="text-textLight leading-relaxed">
+                                作为项目的核心成员，我负责用户界面设计、用户研究和市场推广策略的制定与执行。项目上线后，获得了10万+的下载量和5万+的活跃用户，成为时尚类应用中的一匹黑马。
+                            </p>
+                        </div>
+                        <!-- 项目信息 -->
+                        <div class="space-y-4">
+                            <div class="bg-neutral p-4 rounded-lg">
+                                <h3 class="font-bold mb-2">项目信息</h3>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-textLight">项目类型</span>
+                                        <span class="font-medium">移动应用</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-textLight">我的角色</span>
+                                        <span class="font-medium">UI设计师、市场推广</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-textLight">项目时长</span>
+                                        <span class="font-medium">6个月</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-textLight">项目时间</span>
+                                        <span class="font-medium">2023年3月 - 2023年8月</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-textLight">团队规模</span>
+                                        <span class="font-medium">8人</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 项目图片展示 -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8">项目展示</h2>
+                
+                <!-- 主图 -->
+                <div class="mb-10">
+                    <div class="rounded-xl overflow-hidden shadow-soft">
+                        <img src="https://picsum.photos/id/3/1200/600" alt="时尚穿搭指南APP主图" class="w-full h-auto object-cover" />
+                    </div>
+                </div>
+                
+                <!-- 图片网格 -->
+                <div class="project-image-gallery">
+                    <div class="project-image">
+                        <img src="https://picsum.photos/id/62/600/600" alt="APP截图1" class="w-full h-64 object-cover" />
+                    </div>
+                    <div class="project-image">
+                        <img src="https://picsum.photos/id/26/600/600" alt="APP截图2" class="w-full h-64 object-cover" />
+                    </div>
+                    <div class="project-image">
+                        <img src="https://picsum.photos/id/20/600/600" alt="APP截图3" class="w-full h-64 object-cover" />
+                    </div>
+                    <div class="project-image">
+                        <img src="https://picsum.photos/id/24/600/600" alt="APP截图4" class="w-full h-64 object-cover" />
+                    </div>
+                    <div class="project-image">
+                        <img src="https://picsum.photos/id/96/600/600" alt="APP截图5" class="w-full h-64 object-cover" />
+                    </div>
+                    <div class="project-image">
+                        <img src="https://picsum.photos/id/83/600/600" alt="APP截图6" class="w-full h-64 object-cover" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 项目详细介绍 -->
+        <section class="py-12 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-xl overflow-hidden shadow-soft p-6 sm:p-8">
+                    <h2 class="text-2xl font-bold mb-6">项目详情</h2>
+                    
+                    <!-- 项目背景 -->
+                    <div class="mb-10">
+                        <h3 class="text-xl font-bold mb-4">项目背景</h3>
+                        <p class="text-textLight leading-relaxed">
+                            随着社交媒体的普及，越来越多的年轻人开始关注时尚穿搭，但市场上缺乏一个专门针对普通用户的穿搭指导和交流平台。大多数时尚应用要么过于专业，要么过于商业化，忽略了普通用户的实际需求。因此，我们决定开发一款既专业又易用的时尚穿搭指南APP，帮助用户提升穿搭品味，发现适合自己的风格。
+                        </p>
+                    </div>
+                    
+                    <!-- 项目目标 -->
+                    <div class="mb-10">
+                        <h3 class="text-xl font-bold mb-4">项目目标</h3>
+                        <ul class="space-y-2 text-textLight">
+                            <li class="flex items-start gap-2">
+                                <i class="fa fa-check-circle text-primary mt-1"></i>
+                                <span>提供一个用户友好的平台，帮助用户发现和分享时尚穿搭</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa fa-check-circle text-primary mt-1"></i>
+                                <span>根据用户的体型、风格偏好等信息，提供个性化的穿搭建议</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa fa-check-circle text-primary mt-1"></i>
+                                <span>建立活跃的社区，促进用户之间的交流和互动</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fa fa-check-circle text-primary mt-1"></i>
+                                <span>上线6个月内，获得10万+下载量和5万+活跃用户</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 项目流程 -->
+                    <div class="mb-10">
+                        <h3 class="text-xl font-bold mb-6">项目流程</h3>
+                        <div class="space-y-6">
+                            <div class="timeline-item">
+                                <h4 class="font-bold mb-2">用户研究与需求分析 (2023年3月)</h4>
+                                <p class="text-textLight">通过问卷调查和深度访谈，了解目标用户的需求和痛点，确定产品方向和核心功能。</p>
+                            </div>
+                            <div class="timeline-item">
+                                <h4 class="font-bold mb-2">UI/UX设计 (2023年3月 - 2023年4月)</h4>
+                                <p class="text-textLight">根据用户研究结果，设计APP的界面和交互流程，包括用户注册登录、首页推荐、穿搭分享、搭配建议等核心功能模块。</p>
+                            </div>
+                            <div class="timeline-item">
+                                <h4 class="font-bold mb-2">开发与测试 (2023年4月 - 2023年6月)</h4>
+                                <p class="text-textLight">完成APP的前端和后端开发，进行功能测试和用户体验测试，不断优化产品。</p>
+                            </div>
+                            <div class="timeline-item">
+                                <h4 class="font-bold mb-2">市场推广策略制定 (2023年5月 - 2023年6月)</h4>
+                                <p class="text-textLight">制定APP的市场推广策略，包括社交媒体推广、KOL合作、线下活动等。</p>
+                            </div>
+                            <div class="timeline-item">
+                                <h4 class="font-bold mb-2">上线与运营 (2023年6月 - 2023年8月)</h4>
+                                <p class="text-textLight">APP正式上线，进行持续的运营和优化，包括内容更新、用户反馈收集、功能迭代等。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 项目成果 -->
+                    <div class="mb-10">
+                        <h3 class="text-xl font-bold mb-4">项目成果</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div class="bg-neutral p-6 rounded-lg text-center">
+                                <div class="text-4xl font-bold text-primary mb-2">10万+</div>
+                                <div class="text-textLight">下载量</div>
+                            </div>
+                            <div class="bg-neutral p-6 rounded-lg text-center">
+                                <div class="text-4xl font-bold text-primary mb-2">5万+</div>
+                                <div class="text-textLight">活跃用户</div>
+                            </div>
+                            <div class="bg-neutral p-6 rounded-lg text-center">
+                                <div class="text-4xl font-bold text-primary mb-2">4.8</div>
+                                <div class="text-textLight">应用商店评分</div>
+                            </div>
+                        </div>
+                        <p class="text-textLight leading-relaxed">
+                            项目上线后，获得了用户的广泛好评，下载量和活跃用户数均超过了预期目标。用户反馈显示，APP的界面设计简洁美观，功能实用，个性化推荐准确度高，社区氛围良好。此外，APP还获得了多家媒体的报道和推荐，成为时尚类应用中的一匹黑马。
+                        </p>
+                    </div>
+                    
+                    <!-- 项目挑战与解决方案 -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">项目挑战与解决方案</h3>
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-primary pl-4">
+                                <h4 class="font-bold mb-1">挑战：如何提高个性化推荐的准确度？</h4>
+                                <p class="text-textLight">解决方案：通过收集用户的浏览历史、点赞、收藏等行为数据，结合用户的体型、风格偏好等基本信息，使用机器学习算法不断优化推荐模型。</p>
+                            </div>
+                            <div class="border-l-4 border-primary pl-4">
+                                <h4 class="font-bold mb-1">挑战：如何建立活跃的社区？</h4>
+                                <p class="text-textLight">解决方案：通过举办穿搭挑战、邀请时尚博主入驻、提供优质的内容创作工具等方式，鼓励用户积极参与和分享。</p>
+                            </div>
+                            <div class="border-l-4 border-primary pl-4">
+                                <h4 class="font-bold mb-1">挑战：如何在短时间内获得大量用户？</h4>
+                                <p class="text-textLight">解决方案：制定了全方位的市场推广策略，包括社交媒体广告投放、与时尚博主合作推广、举办线下活动等，迅速提升了APP的知名度和下载量。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 技术栈与工具 -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8">技术栈与工具</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-neutral p-4 rounded-lg text-center">
+                        <i class="fa fa-mobile text-3xl text-primary mb-2"></i>
+                        <div class="font-medium">React Native</div>
+                    </div>
+                    <div class="bg-neutral p-4 rounded-lg text-center">
+                        <i class="fa fa-database text-3xl text-primary mb-2"></i>
+                        <div class="font-medium">MongoDB</div>
+                    </div>
+                    <div class="bg-neutral p-4 rounded-lg text-center">
+                        <i class="fa fa-code text-3xl text-primary mb-2"></i>
+                        <div class="font-medium">Node.js</div>
+                    </div>
+                    <div class="bg-neutral p-4 rounded-lg text-center">
+                        <i class="fa fa-paint-brush text-3xl text-primary mb-2"></i>
+                        <div class="font-medium">Figma</div>
+                    </div>
+                    <div class="bg-neutral p-4 rounded-lg text-center">
+                        <i class="fa fa-line-chart text-3xl text-primary mb-2"></i>
+                        <div class="font-medium">TensorFlow</div>
+                    </div>
+                    <div class="bg-neutral p-4 rounded-lg text-center">
+                        <i class="fa fa-camera text-3xl text-primary mb-2"></i>
+                        <div class="font-medium">Adobe Photoshop</div>
+                    </div>
+                    <div class="bg-neutral p-4 rounded-lg text-center">
+                        <i class="fa fa-video-camera text-3xl text-primary mb-2"></i>
+                        <div class="font-medium">Adobe Premiere</div>
+                    </div>
+                    <div class="bg-neutral p-4 rounded-lg text-center">
+                        <i class="fa fa-bar-chart text-3xl text-primary mb-2"></i>
+                        <div class="font-medium">Google Analytics</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 相关项目 -->
+        <section class="py-12 bg-neutral">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl font-bold mb-8">相关项目</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- 相关项目1 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/20/800/400" alt="夏日穿搭挑战活动" class="w-full h-48 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">社交媒体活动</div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-bold text-xl mb-2">#夏日穿搭挑战 社交媒体活动</h3>
+                            <p class="text-textLight text-sm mb-4">发起的一项社交媒体挑战活动，鼓励用户分享自己的夏日穿搭，活动期间获得了超过1000万的曝光量和5万+的参与度。</p>
+                            <a href="project-detail.html" class="inline-flex items-center text-primary font-medium hover:underline">
+                                查看详情
+                                <i class="fa fa-angle-right ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- 相关项目2 -->
+                    <div class="bg-white rounded-xl overflow-hidden shadow-soft">
+                        <div class="relative">
+                            <img src="https://picsum.photos/id/24/800/400" alt="个人穿搭博客" class="w-full h-48 object-cover" />
+                            <div class="absolute top-2 right-2 bg-black/50 text-white text-xs py-1 px-2 rounded-full">内容创作</div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-bold text-xl mb-2">个人穿搭博客</h3>
+                            <p class="text-textLight text-sm mb-4">定期更新的个人穿搭博客，分享搭配技巧、购物心得和时尚趋势分析，月均访问量超过5万。</p>
+                            <a href="project-detail.html" class="inline-flex items-center text-primary font-medium hover:underline">
+                                查看详情
+                                <i class="fa fa-angle-right ml-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start space-x-2 mb-2">
+                        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold">大</div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-primary to-secondary text-transparent bg-clip-text">大王的主页</span>
+                    </div>
+                    <p class="text-textLight text-sm max-w-md mx-auto md:mx-0">分享生活中的美好瞬间，记录成长的点点滴滴。</p>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-book"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-weibo"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-wechat"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all duration-300">
+                        <i class="fa fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 mt-8 pt-8 text-center text-textLight text-sm">
+                <p>© 2024 大王的主页. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-lg opacity-0 invisible transition-all duration-300">
+        <i class="fa fa-angle-up text-xl"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        const backToTop = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+                navbar.classList.remove('shadow-sm');
+                backToTop.classList.remove('opacity-0', 'invisible');
+                backToTop.classList.add('opacity-100', 'visible');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navbar.classList.add('shadow-sm');
+                backToTop.classList.add('opacity-0', 'invisible');
+                backToTop.classList.remove('opacity-100', 'visible');
+            }
+        });
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                // 关闭移动端菜单
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 返回顶部按钮点击事件
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>
